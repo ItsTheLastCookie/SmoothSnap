@@ -172,6 +172,10 @@ function motionScore(a, b) {
   return sum / a.length; // average per-pixel brightness delta, 0-255
 }
 
+const MOVE_CONFIRM_MS = 350; // ignore motion spikes shorter than this (camera noise/auto-exposure flicker)
+
+let movingStreakStart = null;
+
 async function tick() {
   const gray = sampleFrame();
   if (!gray) return;
@@ -193,11 +197,19 @@ async function tick() {
   }
 
   if (score > threshold) {
-    state = "MOVING";
-    hasMoved = true;
+    // require motion to stay above threshold for MOVE_CONFIRM_MS before it
+    // counts as "real" movement -- a single noisy frame should not qualify
+    if (movingStreakStart === null) movingStreakStart = now;
     stillSince = null;
-    setBadge("moving", "MOVING");
+    if (now - movingStreakStart >= MOVE_CONFIRM_MS) {
+      state = "MOVING";
+      hasMoved = true;
+      setBadge("moving", "MOVING");
+    } else {
+      setBadge(hasMoved ? "still" : "waiting", hasMoved ? "HOLDING" : "WAITING");
+    }
   } else {
+    movingStreakStart = null;
     if (state === "MOVING" || state === "STILL") {
       if (stillSince === null) stillSince = now;
       state = "STILL";
@@ -242,6 +254,8 @@ btnStart.addEventListener("click", async () => {
   prevGray = null;
   state = "WAITING";
   hasMoved = false;
+  movingStreakStart = null;
+  stillSince = null;
   btnStart.disabled = true;
   btnStop.disabled = false;
   sampleTimer = setInterval(tick, SAMPLE_INTERVAL_MS);
