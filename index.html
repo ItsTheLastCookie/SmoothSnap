@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>SmoothSnap</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="video-wrap">
+      <video id="cam" autoplay playsinline muted></video>
+      <canvas id="roi-canvas"></canvas>
+      <div id="status-badge" class="status waiting">WAITING</div>
+      <div id="flash"></div>
+    </div>
+
+    <div id="controls">
+      <div class="row">
+        <button id="btn-roi">Set capture zone</button>
+        <button id="btn-start" class="primary">Start watching</button>
+        <button id="btn-stop" class="danger" disabled>Stop</button>
+      </div>
+      <div class="row sliders">
+        <label>Motion sensitivity
+          <input id="sl-threshold" type="range" min="1" max="40" value="10">
+        </label>
+        <label>Stillness hold (ms)
+          <input id="sl-still" type="range" min="200" max="3000" step="100" value="900">
+        </label>
+      </div>
+      <div class="row">
+        <span id="motion-readout">motion: --</span>
+        <span id="count-readout">captures: 0</span>
+      </div>
+    </div>
+
+    <div id="gallery"></div>
+    <div class="row">
+      <button id="btn-export">Export all photos</button>
+      <button id="btn-clear" class="danger">Clear gallery</button>
+    </div>
+  </div>
+
+  <canvas id="work-canvas" style="display:none"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
