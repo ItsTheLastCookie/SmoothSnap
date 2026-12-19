@@ -167,9 +167,25 @@ function sampleFrame() {
 }
 
 function motionScore(a, b) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
-  return sum / a.length; // average per-pixel brightness delta, 0-255
+  // Raw per-pixel brightness delta is very sensitive to whole-frame flicker
+  // (PWM-dimmed printer LEDs, camera auto-exposure/white-balance hunting) --
+  // that shows up as a uniform shift across every pixel and would otherwise
+  // look identical to "something moved". Subtract the frame-wide mean shift
+  // first, so only *localized* (spatial) change survives -- real motion from
+  // a toolhead/nozzle only lights up part of the frame, flicker lights up all
+  // of it equally.
+  let sumDiff = 0;
+  const n = a.length;
+  const diffs = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const d = a[i] - b[i];
+    diffs[i] = d;
+    sumDiff += d;
+  }
+  const meanDiff = sumDiff / n;
+  let sumAbsDev = 0;
+  for (let i = 0; i < n; i++) sumAbsDev += Math.abs(diffs[i] - meanDiff);
+  return sumAbsDev / n;
 }
 
 const MOVE_CONFIRM_MS = 350; // ignore motion spikes shorter than this (camera noise/auto-exposure flicker)
